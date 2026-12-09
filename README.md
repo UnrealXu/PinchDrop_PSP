@@ -44,7 +44,7 @@ python3 Tools/add_scene.py "MyPhoto.jpg" "World.sog" --id my-trip --title "我�
 
 On Windows, use `python` or `py -3`. Rebuild the headset app and open the exact phone image printed by the importer. If the phone gallery is hosted, `index.html#my-trip` jumps to the new photo.
 
-### Project layout and license
+### Project layout
 
 | Path | Contents |
 | --- | --- |
@@ -54,7 +54,11 @@ On Windows, use `python` or `py -3`. Rebuild the headset app and open the exact 
 | [Phone/](Phone/) | Phone gallery and paired reference photos |
 | [Tools/](Tools/) | Scene importer and supporting tools |
 
-The original code and documentation use PolyForm Noncommercial 1.0.0. The original four photographic works and their paired assets are provided for noncommercial use with PinchDrop. Third-party components and the five additional photos retain their own terms. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+### Terms
+
+For commercial use of PinchDrop_PSP on PICO Space Pro, please contact [UnrealXu](https://github.com/UnrealXu).
+
+The original PinchDrop code and documentation use PolyForm Noncommercial 1.0.0. The four original photographic works and their paired assets are provided for noncommercial use with PinchDrop. For commercial use of the original work, or to reuse those artworks separately, contact [希彼赫 (XBH)](https://github.com/xibihe). Third-party components and the five additional photos retain their own terms. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ---
 
@@ -100,7 +104,7 @@ python3 Tools/add_scene.py "我的照片.jpg" "World.sog" --id my-trip --title "
 
 Windows 上可以改用 `python` 或 `py -3`。导入后重新构建头显应用，并在手机上打开脚本打印的配对原图。相册托管后，可用 `index.html#my-trip` 直达这张照片。
 
-### 项目结构与许可
+### 项目结构
 
 | 路径 | 内容 |
 | --- | --- |
@@ -110,7 +114,11 @@ Windows 上可以改用 `python` 或 `py -3`。导入后重新构建头显应用
 | [Phone/](Phone/) | 手机相册和配对原图 |
 | [Tools/](Tools/) | 场景导入脚本与辅助工具 |
 
-原作代码与文档采用 PolyForm Noncommercial 1.0.0。原作的四组摄影作品和配对素材随 PinchDrop 提供，可用于非商业体验。第三方组件和新增的五张照片沿用各自许可。详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+### 使用条款
+
+如需在 PICO Space Pro 上将 PinchDrop_PSP 用于商业用途，请联系 [UnrealXu](https://github.com/UnrealXu)。
+
+PinchDrop 原作代码与文档采用 PolyForm Noncommercial 1.0.0。原作的四组摄影作品和配对素材随 PinchDrop 提供，可用于非商业体验。如需商用原作或单独复用这些摄影作品，请联系[希彼赫（XBH）](https://github.com/xibihe)。第三方组件和新增的五张照片沿用各自许可。详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 
 ## Acknowledgments / 鸣谢
 

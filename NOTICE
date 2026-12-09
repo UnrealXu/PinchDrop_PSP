@@ -4,6 +4,9 @@ PolyForm Noncommercial 1.0.0 applies to the author's original code and documenta
 
 Third-party materials keep their own terms. Vision/Vendor/MetalSplatter includes its MIT license. Spark reference code and SPZ carry the notices in Vision/Vendor. Swift Package Manager resolves ZIPFoundation and spz-swift under their own licenses. Apple platform frameworks remain subject to their respective licenses. The four included photographic works, paired models and props are supplied for noncommercial use with PinchDrop. For separate reuse or commercial use contact 希彼赫 (XBH). No Apple ML-SHARP code or pretrained weights are included.
 
+For commercial use of PinchDrop_PSP on PICO Space Pro, contact UnrealXu at https://github.com/UnrealXu.
+如需在 PICO Space Pro 上将 PinchDrop_PSP 用于商业用途，请联系 UnrealXu（https://github.com/UnrealXu）。
+
 Additional World Photos / 新增实景照片（各照片按下列许可使用）
 
 01  死谷的枯树
