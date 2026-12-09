@@ -66,23 +66,27 @@ internal data class RevealPose(
 )
 
 /**
- * Reproduces Vision Pro's fingertip-outward progressive Gaussian reveal:
- * 1) Critically-damped global growth from fingertip seed to final viewing distance (0.36m, scale 0.86).
+ * Fingertip-outward progressive Gaussian reveal:
+ * 1) Critically-damped global growth from fingertip seed to the hand's placement target.
  * 2) Near-to-far wave unlocking of stochastically dithered Gaussian shells with smooth opacity fade.
  * 3) Leading-edge sparkling 3DGS frontier grains blooming ahead of each shell so rocks, waterfall,
  *    and distant sky materialize progressively out of fine colored sand.
  */
 internal object RevealEffect {
     const val REVEAL_SECONDS = PhotoChoreography.REVEAL_SECONDS
-    const val FINAL_DISTANCE = 0.36f
-    const val FINAL_SCALE = 0.86f
+    const val FINAL_SCALE = 0.86f * 1.5f
     const val FRONT_WIDTH = 0.30f
+
+    fun placementTarget(origin: Vector3, palmMotion: Vector3): Vector3 {
+        val travel = ((palmMotion.length() - 0.015f) * 2f).coerceIn(0f, 0.35f)
+        val target = origin + palmMotion.unitOrZero() * travel
+        // Stage Y=0 is floor level. Preserve a release already below it.
+        return Vector3(target.x, target.y.coerceAtLeast(minOf(0f, origin.y)), target.z)
+    }
 
     fun computePose(ageSeconds: Double, seed: Vector3, finalPosition: Vector3): RevealPose {
         val progress = (ageSeconds / REVEAL_SECONDS).toFloat().coerceIn(0f, 1f)
         val grown = PhotoChoreography.revealGrowth(progress)
-        // Exact match to Vision Pro Choreography.swift Reveal.model(_:):
-        // unitScale goes 0.027 -> 1.000; worldScale goes 0.023 -> 0.860; position lands exactly on finalPosition.
         val unitScale = 0.027f + 0.973f * grown
         val worldScale = FINAL_SCALE * unitScale
         val worldPosition = seed + (finalPosition - seed) * unitScale

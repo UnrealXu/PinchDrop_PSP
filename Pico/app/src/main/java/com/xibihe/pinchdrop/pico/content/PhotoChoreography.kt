@@ -163,6 +163,9 @@ internal class PhotoChoreography(val photo: PhotoSample) {
     private var lastHand = Double.NEGATIVE_INFINITY
     private var lastPhotoSeen = Double.NEGATIVE_INFINITY
     private var palmAnchor: Vector3 = Vector3(0f, 0f, 0f)
+    private var heldTipOffset = Vector3(0f, 0f, 0f)
+    private var smoothedPalm: Vector3? = null
+    private var palmSampleTime = Double.NEGATIVE_INFINITY
     private var palmNormal: Vector3 = Vector3(0f, 1f, 0f)
     private var palmRotation: Quat = Quat(0f, 0f, 0f, 1f)
     private var initialPalmRotation: Quat = Quat(0f, 0f, 0f, 1f)
@@ -178,6 +181,8 @@ internal class PhotoChoreography(val photo: PhotoSample) {
     var revealStartedAt: Double? = null
         private set
     var releaseOrigin: Vector3 = Vector3(0f, 0f, 0f)
+        private set
+    var releaseTarget: Vector3 = Vector3(0f, 0f, 0f)
         private set
 
     val isTransferring: Boolean get() = phase == Phase.HELD && receivedAt == null
@@ -199,6 +204,7 @@ internal class PhotoChoreography(val photo: PhotoSample) {
         flying.clear()
         caught.clear()
         lastPhotoSeen = Double.NEGATIVE_INFINITY
+        smoothedPalm = null
     }
 
     fun step(
@@ -237,6 +243,7 @@ internal class PhotoChoreography(val photo: PhotoSample) {
             // Opening the fingers moves their midpoint away from the held particle cloud.
             if (phase != Phase.HELD || !open) {
                 palmAnchor = targetAnchor
+                heldTipOffset = targetAnchor - hand.palm
                 palmNormal = targetNormal
                 palmRotation = hand.rotation
             }
@@ -269,6 +276,14 @@ internal class PhotoChoreography(val photo: PhotoSample) {
         }
 
         if (phase != Phase.HELD) return
+
+        if (hand != null && hand.gap.isFinite()) {
+            val elapsed = now - palmSampleTime
+            val previous = smoothedPalm?.takeIf { elapsed in 0.0..0.10 }
+            val blend = (1.0 - exp(-elapsed / 0.075)).toFloat()
+            smoothedPalm = previous?.let { it + (hand.palm - it) * blend } ?: hand.palm
+            palmSampleTime = now
+        }
 
         val age = now - began
 
@@ -317,7 +332,9 @@ internal class PhotoChoreography(val photo: PhotoSample) {
         if (doneAt != null && now - doneAt >= RECEIPT_PAUSE && hand != null && hand.gap >= PINCH_OUT) {
             phase = Phase.REVEAL
             revealStartedAt = now
-            releaseOrigin = palmAnchor
+            // Opening changes the fingertip midpoint. Move the held offset with the actual palm.
+            releaseOrigin = hand.palm + heldTipOffset
+            releaseTarget = RevealEffect.placementTarget(releaseOrigin, hand.palm - (smoothedPalm ?: hand.palm))
             began = now
             outFrame.surface = buildSurface(now, now)
             emitParticles(now, now, outFrame)

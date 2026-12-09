@@ -40,8 +40,11 @@ import com.pico.spatial.core.ecs.OpacityControllerComponent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.anchor.AnchorTarget
 import com.pico.spatial.core.ecs.resource.GaussianSplattingResource
+import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
+import com.pico.spatial.sense.world.WorldTrackingManager
+import com.pico.spatial.sense.world.WorldTrackingResult
 import com.pico.spatial.tracking.DataProvider
 import com.pico.spatial.tracking.hand.HandJoint.Index
 import com.pico.spatial.tracking.hand.HandTrackingProvider
@@ -52,8 +55,14 @@ import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.content.SpatialView
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.util.concurrent.atomic.AtomicReference
@@ -153,6 +162,8 @@ private class StageObjects(private val root: Entity) : AutoCloseable {
     private var finalPosition = Vector3(0f, 0f, 0f)
     private var worldYaw = Quat(0f, 0f, 0f, 1f)
     private var lastRevealCompleted = false
+    private var placementAnchor: AnchorEntity? = null
+    private var worldParent = root
 
     fun addShell(resource: GaussianSplattingResource, arrival: Float) {
         resources.add(resource)
@@ -166,15 +177,48 @@ private class StageObjects(private val root: Entity) : AutoCloseable {
         shellLayers.add(ShellLayer(entity, opacity, arrival))
     }
 
-    fun orientWorld(head: HMDPose) {
+    fun orientWorld(head: HMDPose, releaseTarget: Vector3) {
         val forward = head.rotation.rotateVector(Vector3(0f, 0f, -1f))
         val flat = Vector3(forward.x, 0f, forward.z)
         val facing = if (flat.length() > 0.01f) flat * (1f / flat.length()) else Vector3(0f, 0f, -1f)
         val angle = atan2(-facing.x, -facing.z) * 0.5f
         worldYaw = Quat(0f, sin(angle), 0f, cos(angle))
-        finalPosition = head.position + facing * RevealEffect.FINAL_DISTANCE
+        finalPosition = releaseTarget
         world.transform().quaternion = root.convertRotationFrom(worldYaw, null)
         lastRevealCompleted = false
+    }
+
+    suspend fun anchorPlacement(position: Vector3) {
+        val context = currentCoroutineContext()
+        // The native request may still create an anchor after reset. Keep its result so it can be removed.
+        val result = withContext(NonCancellable) {
+            WorldTrackingManager.createAnchor(position, EulerAngles(0f, 0f, 0f))
+        }
+        when (result) {
+            is WorldTrackingResult.Error -> Log.w(TAG, "World anchor unavailable: ${result.errorMessage}")
+            is WorldTrackingResult.Success -> {
+                val uuid = checkNotNull(result.data) { "World anchor result contained no anchor" }.anchorUUID
+                try {
+                    context.ensureActive()
+                    placementAnchor = AnchorEntity(AnchorTarget.createWorldAnchorTarget(uuid)).also { anchor ->
+                        anchor.transform().apply {
+                            this.position = root.convertPositionFrom(position, null)
+                            quaternion = root.convertRotationFrom(Quat(0f, 0f, 0f, 1f), null)
+                        }
+                        root.addChild(anchor)
+                    }
+                    Log.i(TAG, "World anchor created")
+                    awaitCancellation()
+                } finally {
+                    withContext(NonCancellable) {
+                        val removal = WorldTrackingManager.removeAnchor(uuid)
+                        if (removal is WorldTrackingResult.Error) {
+                            Log.w(TAG, "World anchor cleanup failed: ${removal.errorMessage}")
+                        }
+                    }
+                }
+            }
+        }
     }
 
     fun draw(
@@ -201,6 +245,17 @@ private class StageObjects(private val root: Entity) : AutoCloseable {
                 }
                 if (pose.progress >= 1f) lastRevealCompleted = true
             }
+            val anchor = placementAnchor
+            if (lastRevealCompleted && anchor != null && worldParent == root) {
+                root.removeChild(world)
+                world.transform().apply {
+                    position = Vector3(0f, 0f, 0f)
+                    quaternion = worldYaw
+                }
+                anchor.addChild(world)
+                worldParent = anchor
+                Log.i(TAG, "Scene fixed to world anchor")
+            }
             if (pose.progress < 1f) {
                 RevealEffect.emitFrontierParticles(
                     cloud = seeds,
@@ -223,6 +278,16 @@ private class StageObjects(private val root: Entity) : AutoCloseable {
     fun clear() {
         hideWorld()
         particles.hide()
+        placementAnchor?.let { anchor ->
+            if (worldParent == anchor) {
+                anchor.removeChild(world)
+                root.addChild(world)
+                worldParent = root
+            }
+            root.removeChild(anchor)
+            anchor.destroy()
+            placementAnchor = null
+        }
     }
 
     private fun hideWorld() {
@@ -401,6 +466,7 @@ fun HomeStage() {
         val hands = HandTrackingProvider()
         var stage: StageObjects? = null
         var handStarted = false
+        var anchorJob: Job? = null
         try {
             command = Command.NONE
             val photo = withContext(Dispatchers.IO) { assets.samplePhoto(scene.photo) }
@@ -464,6 +530,7 @@ fun HomeStage() {
                     sceneSwitch.observe(null, scene.id, canSwitch = false)
                     particleFrame.clear()
                     objects.clear()
+                    anchorJob?.cancel()
                     pauseCamera.set(false)
                     target.enabled = true
                     status = READY_HINT
@@ -492,6 +559,8 @@ fun HomeStage() {
                         Command.PREVIEW -> {
                             revealFinished = false
                             choreography.reset()
+                            objects.clear()
+                            anchorJob?.cancel()
                             val trackedPhone = photoTargets.firstOrNull { it.sceneId == scene.id }?.target?.estimatePose(now)
                             preview = PreviewPickup(head, now, photo.aspect, trackedPhone)
                             status = "正在预览 0–2 秒捏取剥离…"
@@ -546,7 +615,17 @@ fun HomeStage() {
                             PhotoChoreography.Phase.HELD -> "正在从照片剥离光粒，保持捏住…"
                             PhotoChoreography.Phase.REVEAL -> {
                                 preview = null
-                                objects.orientWorld(head)
+                                val placement = choreography.releaseTarget
+                                objects.orientWorld(head, placement)
+                                anchorJob = launch {
+                                    try {
+                                        objects.anchorPlacement(placement)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (failure: Exception) {
+                                        Log.w(TAG, "World anchor unavailable", failure)
+                                    }
+                                }
                                 revealFinished = false
                                 "正在展开…"
                             }
@@ -596,6 +675,7 @@ fun HomeStage() {
             status = "场景加载失败，请切换场景或重开应用。"
             ready = false
         } finally {
+            anchorJob?.cancel()
             pauseCamera.set(false)
             target.enabled = true
             latestHead.set(null)

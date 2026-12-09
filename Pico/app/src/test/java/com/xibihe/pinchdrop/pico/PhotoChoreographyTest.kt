@@ -169,6 +169,7 @@ class PhotoChoreographyTest {
         val movedOpen = remoteOpen.copy(tip = Vector3(0.22f, -0.02f, -0.43f))
         advance(choreography, frame, 3.20, 3.40, movedOpen, phonePose)
         assertTrue((choreography.releaseOrigin - remotePinched.tip).length() < 0.03f)
+        assertTrue((choreography.releaseTarget - choreography.releaseOrigin).length() < 0.0001f)
         assertEquals(PhotoChoreography.Phase.REVEAL, choreography.phase)
         assertNotNull(frame.surface)
         assertTrue(frame.glowCount > 50)
@@ -178,6 +179,26 @@ class PhotoChoreographyTest {
         assertEquals(0, frame.solidCount)
         assertEquals(0, frame.glowCount)
         assertNull(frame.surface)
+    }
+
+    @Test
+    fun openingDuringADownwardTossPlacesTheRevealBelowTheMovingPalm() {
+        val choreography = PhotoChoreography(samplePhoto())
+        val frame = ParticleFrame(PhotoChoreography.MAX_PARTICLES, PhotoChoreography.MAX_PARTICLES)
+        choreography.step(remoteOpen, head, view, 0.0, phonePose, frame)
+        choreography.step(remotePinched, head, view, 0.10, phonePose, frame)
+        val lift = Vector3(0f, 0.70f, 0f)
+        val raised = remotePinched.copy(tip = remotePinched.tip + lift, palm = remotePinched.palm + lift)
+        advance(choreography, frame, 0.10, 3.20, raised, phonePose)
+
+        val drop = Vector3(0.05f, -0.12f, -0.06f)
+        val thrown = raised.copy(palm = raised.palm + drop, gap = remoteOpen.gap)
+        choreography.step(thrown, head, view, 3.22, phonePose, frame)
+        assertEquals(PhotoChoreography.Phase.REVEAL, choreography.phase)
+        assertTrue((choreography.releaseOrigin - raised.tip - drop).length() < 0.03f)
+        assertTrue(choreography.releaseTarget.x > choreography.releaseOrigin.x)
+        assertTrue(choreography.releaseTarget.y < choreography.releaseOrigin.y)
+        assertTrue(choreography.releaseTarget.z < choreography.releaseOrigin.z)
     }
 
     @Test

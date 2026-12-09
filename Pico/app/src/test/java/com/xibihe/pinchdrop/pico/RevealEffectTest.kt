@@ -22,16 +22,29 @@ class RevealEffectTest {
         val start = RevealEffect.computePose(0.0, seed, target)
         assertEquals(0f, start.progress, 0.0001f)
         assertEquals(0.027f, start.unitScale, 0.0001f)
-        assertEquals(0.86f * 0.027f, start.worldScale, 0.0001f)
+        assertEquals(0.86f * 1.5f * 0.027f, start.worldScale, 0.0001f)
         assertTrue((start.worldPosition - seed).length() < 0.015f)
 
         val end = RevealEffect.computePose(RevealEffect.REVEAL_SECONDS, seed, target)
         assertEquals(1f, end.progress, 0.0001f)
         assertEquals(1f, end.unitScale, 0.0001f)
-        assertEquals(RevealEffect.FINAL_SCALE, end.worldScale, 0.0001f)
+        assertEquals(0.86f * 1.5f, end.worldScale, 0.0001f)
         assertEquals(target.x, end.worldPosition.x, 0.0001f)
         assertEquals(target.y, end.worldPosition.y, 0.0001f)
         assertEquals(target.z, end.worldPosition.z, 0.0001f)
+    }
+
+    @Test
+    fun placementFollowsTheHandInThreeDimensionsAndStopsAtTheFloor() {
+        val origin = Vector3(0.2f, 0.12f, -0.5f)
+        assertTrue((RevealEffect.placementTarget(origin, Vector3(0.002f, 0f, 0f)) - origin).length() < 0.0001f)
+
+        val down = RevealEffect.placementTarget(origin, Vector3(0.04f, -0.2f, -0.06f))
+        assertEquals(0f, down.y, 0.0001f)
+        assertTrue(down.x > origin.x && down.z < origin.z)
+
+        val up = RevealEffect.placementTarget(origin, Vector3(0f, 0.3f, 0f))
+        assertEquals(origin.y + 0.35f, up.y, 0.0001f)
     }
 
     @Test
