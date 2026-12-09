@@ -28,7 +28,7 @@ class RevealEffectTest {
         val end = RevealEffect.computePose(RevealEffect.REVEAL_SECONDS, seed, target)
         assertEquals(1f, end.progress, 0.0001f)
         assertEquals(1f, end.unitScale, 0.0001f)
-        assertEquals(0.86f * 1.5f, end.worldScale, 0.0001f)
+        assertEquals(0.86f * 6f, end.worldScale, 0.0001f)
         assertEquals(target.x, end.worldPosition.x, 0.0001f)
         assertEquals(target.y, end.worldPosition.y, 0.0001f)
         assertEquals(target.z, end.worldPosition.z, 0.0001f)
@@ -37,14 +37,27 @@ class RevealEffectTest {
     @Test
     fun placementFollowsTheHandInThreeDimensionsAndStopsAtTheFloor() {
         val origin = Vector3(0.2f, 0.12f, -0.5f)
-        assertTrue((RevealEffect.placementTarget(origin, Vector3(0.002f, 0f, 0f)) - origin).length() < 0.0001f)
+        val head = Vector3(0.2f, 1.6f, 0f)
+        assertTrue((RevealEffect.placementTarget(origin, Vector3(0.002f, 0f, 0f), head) - origin).length() < 0.0001f)
 
-        val down = RevealEffect.placementTarget(origin, Vector3(0.04f, -0.2f, -0.06f))
+        val down = RevealEffect.placementTarget(origin, Vector3(0.04f, -0.2f, -0.06f), head)
         assertEquals(0f, down.y, 0.0001f)
         assertTrue(down.x > origin.x && down.z < origin.z)
 
-        val up = RevealEffect.placementTarget(origin, Vector3(0f, 0.3f, 0f))
+        val up = RevealEffect.placementTarget(origin, Vector3(0f, 0.3f, 0f), head)
         assertEquals(origin.y + 0.35f, up.y, 0.0001f)
+    }
+
+    @Test
+    fun strongForwardThrowStaysCloseToTheHandWithoutTrimmingDownwardTravel() {
+        val origin = Vector3(1.5f, 0.9f, 1f)
+        val head = Vector3(1f, 1.6f, 1f)
+        val target = RevealEffect.placementTarget(origin, Vector3(0.4f, -0.3f, 0f), head)
+
+        // Test a viewer facing along +X rather than relying on a fixed world axis.
+        assertEquals(origin.x + 0.06f, target.x, 0.0001f)
+        assertEquals(origin.y - 0.21f, target.y, 0.0001f)
+        assertEquals(origin.z, target.z, 0.0001f)
     }
 
     @Test

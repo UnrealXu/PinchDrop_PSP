@@ -334,7 +334,7 @@ internal class PhotoChoreography(val photo: PhotoSample) {
             revealStartedAt = now
             // Opening changes the fingertip midpoint. Move the held offset with the actual palm.
             releaseOrigin = hand.palm + heldTipOffset
-            releaseTarget = RevealEffect.placementTarget(releaseOrigin, hand.palm - (smoothedPalm ?: hand.palm))
+            releaseTarget = RevealEffect.placementTarget(releaseOrigin, hand.palm - (smoothedPalm ?: hand.palm), headPos)
             began = now
             outFrame.surface = buildSurface(now, now)
             emitParticles(now, now, outFrame)

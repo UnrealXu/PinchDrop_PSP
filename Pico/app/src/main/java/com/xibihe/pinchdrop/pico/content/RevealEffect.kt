@@ -74,12 +74,17 @@ internal data class RevealPose(
  */
 internal object RevealEffect {
     const val REVEAL_SECONDS = PhotoChoreography.REVEAL_SECONDS
-    const val FINAL_SCALE = 0.86f * 1.5f
+    const val FINAL_SCALE = 0.86f * 6f
     const val FRONT_WIDTH = 0.30f
+    private const val INITIAL_SCALE = 0.86f * 1.5f * 0.027f
+    private const val MAX_FORWARD_TRAVEL = 0.06f
 
-    fun placementTarget(origin: Vector3, palmMotion: Vector3): Vector3 {
+    fun placementTarget(origin: Vector3, palmMotion: Vector3, head: Vector3): Vector3 {
         val travel = ((palmMotion.length() - 0.015f) * 2f).coerceIn(0f, 0.35f)
-        val target = origin + palmMotion.unitOrZero() * travel
+        val displacement = palmMotion.unitOrZero() * travel
+        val away = Vector3(origin.x - head.x, 0f, origin.z - head.z).unitOrZero()
+        val excessForward = (dot(displacement, away) - MAX_FORWARD_TRAVEL).coerceAtLeast(0f)
+        val target = origin + displacement - away * excessForward
         // Stage Y=0 is floor level. Preserve a release already below it.
         return Vector3(target.x, target.y.coerceAtLeast(minOf(0f, origin.y)), target.z)
     }
@@ -88,7 +93,7 @@ internal object RevealEffect {
         val progress = (ageSeconds / REVEAL_SECONDS).toFloat().coerceIn(0f, 1f)
         val grown = PhotoChoreography.revealGrowth(progress)
         val unitScale = 0.027f + 0.973f * grown
-        val worldScale = FINAL_SCALE * unitScale
+        val worldScale = INITIAL_SCALE + (FINAL_SCALE - INITIAL_SCALE) * grown
         val worldPosition = seed + (finalPosition - seed) * unitScale
         return RevealPose(progress, unitScale, worldScale, worldPosition)
     }
