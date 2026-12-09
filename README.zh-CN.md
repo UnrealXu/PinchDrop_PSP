@@ -4,6 +4,8 @@
 
 看向手机照片，右手隔空捏一下，让颜色汇进掌心。张开手，照片里的地方就在眼前展开。仓库自带视频中的四景、配对照片和高斯模型。第一次可以直接玩塞里雅兰瀑布。想把自己的照片放进去，再看[换成自己的作品](#换成自己的作品)。
 
+PICO Space Pro 版支持单次捏取、粒子跟手旋转和本地高斯预览。参见 [PICO 版安装与试玩](Pico/README.md)。
+
 ## 用 Mac 和 Vision Pro 试玩
 
 1. 在 Mac 上[下载工程 ZIP](https://github.com/xibihe/PinchDrop/archive/refs/heads/main.zip)，解压后用带 visionOS 26 SDK 的 Xcode 打开 `Vision/PinchDrop.xcodeproj`。如果只有 Apple 芯片 Mac，选 **PinchDropPreview → My Mac**，按 **⌘R** 可以先看场景展开。

@@ -3,3 +3,41 @@ Required Notice: Copyright 2026 希彼赫 (XBH). PinchDrop original software.
 PolyForm Noncommercial 1.0.0 applies to the author's original code and documentation. Other commercial uses of the original work require a separate agreement with the author.
 
 Third-party materials keep their own terms. Vision/Vendor/MetalSplatter includes its MIT license. Spark reference code and SPZ carry the notices in Vision/Vendor. Swift Package Manager resolves ZIPFoundation and spz-swift under their own licenses. Apple platform frameworks remain subject to their respective licenses. The four included photographic works, paired models and props are supplied for noncommercial use with PinchDrop. For separate reuse or commercial use contact 希彼赫 (XBH). No Apple ML-SHARP code or pretrained weights are included.
+
+Additional World Photos / 新增实景照片（各照片按下列许可使用）
+
+01  死谷的枯树
+地点  纳米比亚 · 纳米布沙漠，德弗莱 / Deadvlei, Namibia
+照片  Phone/scene-01-deadvlei/Photo.jpg  ·  3840 × 2561
+作者  Giles Laurent
+来源  https://commons.wikimedia.org/wiki/File:054e_Dead_camel_thorn_tree_in_Deadvlei_Photo_by_Giles_Laurent.jpg
+许可  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+
+05  雪山峡湾上空的极光
+地点  挪威 · 罗弗敦群岛，雷讷 / Reine, Lofoten, Norway
+照片  Phone/scene-05-reine/Photo.jpg  ·  3840 × 2160
+作者  Christoph Strässler
+来源  https://commons.wikimedia.org/wiki/File:Aurora_Borealis_(Northern_Light)_over_Reine,_Lofoten,_Norway.jpg
+许可  CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0
+
+06  百内角峰间的阳光
+地点  智利 · 巴塔哥尼亚，百内国家公园 / Torres del Paine, Chile
+照片  Phone/scene-06-paine/Photo.jpg  ·  3840 × 2560
+作者  Jan Balaguer
+来源  https://commons.wikimedia.org/wiki/File:El_sol_entre_los_Cuernos_del_Paine.jpg
+许可  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+
+07  夕照下的三峰山
+地点  意大利 · 多洛米蒂山脉，拉瓦雷多三峰 / Tre Cime di Lavaredo, Italy
+原始照片  见下方来源链接  ·  3840 × 2560
+作者  Simone Mainetti
+来源  https://commons.wikimedia.org/wiki/File:Tre_Cime_di_Lavaredo_al_Tramonto.jpg
+许可  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0
+配对版本  Phone/scene-07-dolomites-no-hiker/Photo.png（移除徒步者 / hiker removed）
+
+08  卡帕多奇亚热气球
+地点  土耳其 · 卡帕多奇亚 / Cappadocia, Türkiye
+照片  Phone/scene-08-cappadocia/Photo.jpg  ·  3840 × 2559
+作者  Alexey Komarov
+来源  https://commons.wikimedia.org/wiki/File:Balloons_over_Cappadocia-2015-05-16-1.jpg
+许可  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0

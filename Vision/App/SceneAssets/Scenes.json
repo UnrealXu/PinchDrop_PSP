@@ -41,5 +41,55 @@
     "sourcePhoto": "PANA5893.JPG",
     "titleEN": "Irkutsk · Snow by the Lake",
     "propTitleEN": "Grey rock"
+  },
+  {
+    "id": "01-deadvlei",
+    "title": "纳米比亚 · 死谷枯树",
+    "titleEN": "Deadvlei, Namibia",
+    "photo": "Gallery/scene-01-deadvlei/Photo.jpg",
+    "model": "Gallery/scene-01-deadvlei/World.ply",
+    "propTitle": "",
+    "sourcePhoto": "01-deadvlei.jpg",
+    "pointBudget": 1179648
+  },
+  {
+    "id": "05-reine",
+    "title": "挪威 · 雷讷极光",
+    "titleEN": "Northern Lights over Reine, Norway",
+    "photo": "Gallery/scene-05-reine/Photo.jpg",
+    "model": "Gallery/scene-05-reine/World.ply",
+    "propTitle": "",
+    "sourcePhoto": "05-reine.jpg",
+    "pointBudget": 1179648
+  },
+  {
+    "id": "06-paine",
+    "title": "智利 · 百内角峰",
+    "titleEN": "Cuernos del Paine, Chile",
+    "photo": "Gallery/scene-06-paine/Photo.jpg",
+    "model": "Gallery/scene-06-paine/World.ply",
+    "propTitle": "",
+    "sourcePhoto": "06-paine.jpg",
+    "pointBudget": 1179648
+  },
+  {
+    "id": "07-dolomites-no-hiker",
+    "title": "意大利 · 拉瓦雷多三峰",
+    "titleEN": "Tre Cime di Lavaredo, Italy",
+    "photo": "Gallery/scene-07-dolomites-no-hiker/Photo.png",
+    "model": "Gallery/scene-07-dolomites-no-hiker/World.ply",
+    "propTitle": "",
+    "sourcePhoto": "07-dolomites-no-hiker.png",
+    "pointBudget": 1179648
+  },
+  {
+    "id": "08-cappadocia",
+    "title": "土耳其 · 卡帕多奇亚热气球",
+    "titleEN": "Balloons over Cappadocia, Türkiye",
+    "photo": "Gallery/scene-08-cappadocia/Photo.jpg",
+    "model": "Gallery/scene-08-cappadocia/World.ply",
+    "propTitle": "",
+    "sourcePhoto": "08-cappadocia.jpg",
+    "pointBudget": 1179648
   }
 ]

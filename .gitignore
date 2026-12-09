@@ -9,3 +9,7 @@ DerivedData/
 *.pt
 *.pth
 *.mlmodelc/
+
+# Local authoring inputs and reference material
+/data/
+/参考视频.mp4
